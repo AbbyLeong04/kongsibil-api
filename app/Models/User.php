@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
@@ -48,5 +50,32 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+        /** 房主拥有的房屋 */
+    public function houses(): HasMany
+    {
+        return $this->hasMany(House::class, 'owner_id');
+    }
+
+    /** 住户现在的租约 */
+    public function currentTenancy(): HasOne
+    {
+        return $this->hasOne(Tenancy::class, 'tenant_id')->whereNull('move_out');
+    }
+
+    /** 房主：自己的房屋；住户：现在住的房屋；都没有就是 null */
+    public function currentHouseId(): ?int
+    {
+        if ($this->role === 'owner') {
+            return $this->houses()->value('id');
+        }
+
+        return $this->currentTenancy?->room?->house_id;
+    }
+
+    public function owns(House $house): bool
+    {
+        return (int) $house->owner_id === (int) $this->id;
     }
 }

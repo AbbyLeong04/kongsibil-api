@@ -33,7 +33,7 @@ class AuthController extends Controller
         $token = $user->createToken('mobile')->plainTextToken;
 
         return response()->json([
-            'user' => $user,
+            'user' => $this->withHouse($user),
             'token' => $token,
         ], 201);
     }
@@ -70,7 +70,7 @@ class AuthController extends Controller
      */
     public function me(Request $request): JsonResponse
     {
-        return response()->json(['user' => $request->user()]);
+        return response()->json(['user' => $this->withHouse($request->user())]);
     }
 
     /**
@@ -82,5 +82,13 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();
+    }
+
+        /** 在 user 的 JSON 里多加一个 house_id */
+    private function withHouse(User $user): User
+    {
+        $user->setAttribute('house_id', $user->currentHouseId());
+
+        return $user;
     }
 }
