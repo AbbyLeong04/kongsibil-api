@@ -42,6 +42,9 @@ class TenantController extends Controller
                     'tenant' => $tenancy->tenant->only(['id', 'name', 'email', 'phone']),
                 ] : null,
                 'invite_code' => $pendingInvites->get($room->id)?->code,
+                'latest_bill' => ($bill = $tenancy?->bills()->orderByDesc('month')->first())
+                    ? ['id' => $bill->id, 'month' => $bill->month, 'total' => $bill->total, 'status' => $bill->status]
+                    : null,
             ];
         });
 

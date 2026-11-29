@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BillController;
 use App\Http\Controllers\HouseController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\TenantController;
@@ -35,4 +36,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/houses/{house}/tenants', [TenantController::class, 'index']);
     Route::delete('/tenancies/{tenancy}', [TenantController::class, 'destroy']);
+
+    Route::post('/houses/{house}/bills/preview', [BillController::class, 'preview']);
+    Route::post('/houses/{house}/bills', [BillController::class, 'store']);
+    Route::get('/houses/{house}/bills', [BillController::class, 'index']);
+    Route::get('/me/bills', [BillController::class, 'mine']);
+    Route::put('/bills/{bill}/status', [BillController::class, 'updateStatus']);
 });
