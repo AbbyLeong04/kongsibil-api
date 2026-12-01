@@ -12,10 +12,7 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    /**
-     * POST /api/register
-     * 建立帐号，并直接发 token（注册完就是登入状态）
-     */
+    /** POST /api/register */
     public function register(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -38,9 +35,7 @@ class AuthController extends Controller
         ], 201);
     }
 
-    /**
-     * POST /api/login
-     */
+    /** POST /api/login */
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -59,24 +54,18 @@ class AuthController extends Controller
         $token = $user->createToken('mobile')->plainTextToken;
 
         return response()->json([
-            'user' => $user,
+            'user' => $this->withHouse($user),
             'token' => $token,
         ]);
     }
 
-    /**
-     * GET /api/me
-     * App 每次打开时呼叫，确认存着的 token 还有效
-     */
+    /** GET /api/me：App 每次打开时用来确认 token 还有效 */
     public function me(Request $request): JsonResponse
     {
         return response()->json(['user' => $this->withHouse($request->user())]);
     }
 
-    /**
-     * POST /api/logout
-     * 只删除这一台手机正在用的 token
-     */
+    /** POST /api/logout */
     public function logout(Request $request): Response
     {
         $request->user()->currentAccessToken()->delete();
@@ -84,7 +73,7 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
-        /** 在 user 的 JSON 里多加一个 house_id */
+    /** 在 user 的 JSON 里多加一个 house_id */
     private function withHouse(User $user): User
     {
         $user->setAttribute('house_id', $user->currentHouseId());
